@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The History of Rome — Episode Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15110d; --ink-2:#1d1712; --ink-3:#241d16;
+    --line:rgba(232,223,206,.12); --line-strong:rgba(232,223,206,.22);
+    --text:#ece3d2; --text-2:#a99e88; --text-3:#6f6451; --hi:#f4ecda;
+    --regal:#7a5a78; --early:#6b7a4f; --middle:#c28a3e; --late:#b14a3c;
+    --principate:#d8b25a; --crisis:#7e7166; --dominate:#5e6e8c;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    --sans:"Public Sans",system-ui,-apple-system,sans-serif;
+    --display:"Cinzel",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#20190f 0,transparent 60%),var(--ink);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+  header{flex:0 0 auto;padding:14px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(0,0,0,.18),transparent)}
+  .titlewrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;margin-bottom:12px}
+  h1{font-family:var(--display);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(17px,2.4vw,25px);margin:0;line-height:1;color:var(--hi)}
+  .subtitle{font-family:var(--mono);font-size:11.5px;color:var(--text-2);letter-spacing:.02em}
+  .subtitle b{color:var(--text);font-weight:600}
+  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .search{position:relative;flex:1 1 220px;min-width:170px}
+  .search input{width:100%;background:var(--ink-3);border:1px solid var(--line-strong);color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 30px 8px 32px;border-radius:8px;outline:none}
+  .search input::placeholder{color:var(--text-3)}
+  .search input:focus{border-color:var(--principate);box-shadow:0 0 0 3px rgba(216,178,90,.16)}
+  .search .ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:13px}
+  .search .count{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10px;color:var(--text-3)}
+  button{font-family:var(--sans);cursor:pointer}
+  .btn{background:var(--ink-3);color:var(--text-2);border:1px solid var(--line-strong);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1;transition:color .15s,border-color .15s,background .15s}
+  .btn:hover{color:var(--text)}
+  .btn:active{transform:translateY(1px)}
+  .btn.on{color:var(--ink);background:var(--principate);border-color:var(--principate)}
+  .zoom{display:flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+  .zoom button{background:var(--ink-3);color:var(--text-2);border:0;padding:8px 12px;font-family:var(--mono);font-size:14px}
+  .zoom button:hover{color:var(--text);background:#2c241b}
+  .zoom button+button{border-left:1px solid var(--line)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:5px 10px 5px 8px;font-size:11.5px;color:var(--text-2);transition:color .15s,border-color .15s,background .15s}
+  .chip .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .chip:hover{color:var(--text)}
+  .chip.active{color:var(--hi);border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+  .chip-label{font-family:var(--mono);font-size:10px;color:var(--text-3);margin-right:2px;letter-spacing:.04em;text-transform:uppercase}
+  .stage{flex:1 1 auto;overflow:auto;position:relative;cursor:grab}
+  .stage.drag{cursor:grabbing}
+  .stage::-webkit-scrollbar{height:12px;width:12px}
+  .stage::-webkit-scrollbar-thumb{background:#33291e;border-radius:8px;border:3px solid var(--ink)}
+  .stage::-webkit-scrollbar-track{background:transparent}
+  .canvas{position:relative;min-height:100%}
+  .era{position:absolute;top:0;overflow:hidden;pointer-events:none}
+  .era .fill{position:absolute;inset:0;background:var(--c);opacity:.12}
+  .era .edge{position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--c);opacity:.5}
+  .eralabel{position:absolute;overflow:hidden;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:12px;padding:2px 0 0 9px}
+  .eralabel .sub{font-family:var(--mono);font-weight:400;letter-spacing:.04em;text-transform:none;font-size:9.5px;opacity:.6;margin-left:8px}
+  .eralabel:hover{filter:brightness(1.25)}
+  .grid{position:absolute;width:1px;background:var(--line)}
+  .grid.zero{background:var(--line-strong)}
+  .grid.special{background:rgba(216,178,90,.35)}
+  .ev{position:absolute;display:flex;align-items:center;gap:5px;padding:0;background:transparent;border:0;cursor:pointer;white-space:nowrap}
+  .ev .node{width:7px;height:7px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 0 2px var(--ink)}
+  .ev .stem{position:absolute;left:3px;top:9px;width:1px;background:var(--c);opacity:.4}
+  .ev .lab{font-family:var(--sans);font-size:10.5px;color:var(--text-2);transition:color .15s}
+  .ev:hover .lab{color:var(--text)}
+  .ev.sel .lab{color:var(--hi);font-weight:600}
+  .ev.sel .node{box-shadow:0 0 0 2px var(--ink),0 0 8px 1px var(--c)}
+  .ev.dim{opacity:.26}
+  .guide{position:absolute;width:1px;background:var(--c);opacity:.4;pointer-events:none}
+  .ep{position:absolute;height:19px;display:flex;align-items:center;gap:5px;padding:0 6px;border-radius:5px;border:1px solid rgba(0,0,0,.28);background:var(--c);color:var(--txt);cursor:pointer;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16);transition:transform .12s,box-shadow .15s,filter .15s,opacity .15s}
+  .ep .epn{font-family:var(--mono);font-weight:600;font-size:10.5px;flex:none;opacity:.92}
+  .ep .ept{font-size:10.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
+  .ep.narrow .ept{display:none}
+  .ep.thematic{background:transparent;border:1px dashed var(--c);color:var(--c);box-shadow:none}
+  .ep.thematic .epn{opacity:1}
+  .ep.clamped{border-left:2px dashed rgba(255,255,255,.5)}
+  .ep:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.16),0 3px 12px rgba(0,0,0,.4);z-index:6}
+  .ep.sel{outline:2px solid var(--hi);outline-offset:1px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16),0 0 14px color-mix(in srgb,var(--c) 70%,transparent);z-index:7}
+  .ep.match{outline:2px solid var(--principate);outline-offset:1px}
+  .ep.dim{opacity:.24;filter:grayscale(.4)}
+  .ep:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+  .tick{position:absolute;font-family:var(--mono);font-size:10px;color:var(--text-2);transform:translateX(-50%);white-space:nowrap;text-align:center}
+  .tick.special{color:var(--principate)}
+  .tick.zero{color:var(--text-3);font-size:9px}
+  .details{flex:0 0 auto;border-top:1px solid var(--line);background:var(--ink-2);padding:13px 18px;height:150px;overflow:auto}
+  .d-intro{color:var(--text-2);font-size:13px;max-width:780px;line-height:1.55}
+  .d-intro b{color:var(--text);font-weight:600}
+  .d-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+  .d-chip{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;background:var(--c);color:var(--txt)}
+  .d-chip.thematic{background:transparent;border:1px dashed var(--c);color:var(--c)}
+  .d-title{font-size:16px;font-weight:700;color:var(--hi)}
+  .d-range{font-family:var(--mono);font-size:12px;color:var(--text-2)}
+  .d-era{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2)}
+  .d-era .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+  .d-note{font-size:13px;color:var(--text);line-height:1.5;margin:4px 0 8px;max-width:800px}
+  .d-tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);border:1px solid var(--line-strong);padding:2px 6px;border-radius:4px}
+  .d-rel{font-size:12px;color:var(--text-2);line-height:1.6}
+  .d-rel .k{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-right:6px}
+  .d-rel a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--text-3);cursor:pointer}
+  .d-rel a:hover{color:var(--hi);border-color:var(--hi)}
+  .pls{display:inline-block;margin:0 4px}
+  .tip{position:fixed;z-index:50;pointer-events:none;background:#0d0a07ee;color:var(--text);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;max-width:260px;font-size:12px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .1s}
+  .tip.show{opacity:1}
+  .tip .tn{font-family:var(--mono);font-size:10px;color:var(--text-3);letter-spacing:.04em}
+  .tip .tt{font-weight:600;color:var(--hi);margin:1px 0 3px}
+  .tip .tr{font-family:var(--mono);font-size:11px;color:var(--text-2)}
+  .tip .td{color:var(--text-2);margin-top:4px}
+  .hint{position:absolute;right:14px;bottom:10px;font-family:var(--mono);font-size:10px;color:var(--text-3);pointer-events:none;letter-spacing:.03em}
+  @media (max-width:640px){header{padding:11px 12px}.details{padding:11px 12px;height:172px}.chip-label{display:none}.hint{display:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .reveal{animation:fadeup .5s ease both}
+</style>
+</head>
+<body>
+  <header>
+    <div class="titlewrap">
+      <h1>The History of Rome</h1>
+      <div class="subtitle">Mike Duncan · <b>179 episodes</b> · 753 BC&#8202;–&#8202;AD 476</div>
+    </div>
+    <div class="controls">
+      <div class="search">
+        <span class="ico">⌕</span>
+        <input id="search" type="text" placeholder="Search by episode number or title…" aria-label="Search episodes" autocomplete="off">
+        <span class="count" id="count"></span>
+      </div>
+      <span class="chip-label">Eras</span>
+      <div class="chips" id="chips"></div>
+      <button class="btn on" id="evToggle" aria-pressed="true">Events</button>
+      <div class="zoom" role="group" aria-label="Zoom"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div>
+      <button class="btn" id="fit">Fit all</button>
+    </div>
+  </header>
+  <div class="stage" id="stage" tabindex="0" aria-label="Timeline. Scroll horizontally to travel through time.">
+    <div class="canvas" id="canvas"></div>
+    <div class="hint">drag to pan · ⌃/⌘ + scroll to zoom · ← → between episodes</div>
+  </div>
+  <div class="details" id="details">
+    <div class="d-intro"><b>Select any episode or event</b> to read the details. Each episode is positioned by the span of Roman history it narrates, laid over the seven conventional eras. Hover a pill for a quick look; use the era chips to filter, search to jump to a title, and <span style="font-family:var(--mono)">−&#8202;/&#8202;+</span> or pinch to zoom. <span style="color:var(--text-3)">Dates for episodes 154–179 come from Duncan's own show notes; earlier ranges map each episode to the period it covers.</span></div>
+  </div>
+  <div class="tip" id="tip"></div>
+<script>
+"use strict";
+const ERAS=[
+  {k:"regal",name:"Regal Period",sub:"Roman Kingdom",s:-753,e:-509,c:"#7a5a78"},
+  {k:"early",name:"Early Republic",sub:"",s:-509,e:-264,c:"#6b7a4f"},
+  {k:"middle",name:"Middle Republic",sub:"",s:-264,e:-133,c:"#c28a3e",dark:true},
+  {k:"late",name:"Late Republic",sub:"",s:-133,e:-27,c:"#b14a3c"},
+  {k:"principate",name:"Principate",sub:"Early Empire",s:-27,e:235,c:"#d8b25a",dark:true},
+  {k:"crisis",name:"Crisis of the 3rd C.",sub:"235–284",s:235,e:284,c:"#7e7166"},
+  {k:"dominate",name:"Dominate",sub:"Late Empire",s:284,e:476,c:"#5e6e8c"}
+];
+const ERA=Object.fromEntries(ERAS.map(x=>[x.k,x]));
+/* [n, title, start, end, era, flags(1=thematic,2=legendary), note] */
+const RAW=[
+[1,"In the Beginning",-1184,-753,"regal",2,"Aeneas and the Trojan founding myth."],
+[2,"Youthful Indiscretions",-753,-717,"regal",0,"Romulus founds the city and rules."],
+[3,"The Seven Kings of Rome",-753,-509,"regal",0,"Numa through the Tarquins and Servius Tullius."],
+[4,"The Public Thing",-509,-507,"early",0,"Tarquin the Proud overthrown; the Republic founded."],
+[5,"Trials and Tribulations",-509,-494,"early",0,"Conflict of the Orders begins; the Tribunes created."],
+[6,"The Twelve Tables",-451,-449,"early",0,"Rome's first written law code."],
+[7,"The Roman Washington",-458,-458,"early",0,"Cincinnatus, the citizen-dictator."],
+[8,"Decades of Gloom",-449,-396,"early",0,"Endless wars with the Aequi, Volsci, and Veii."],
+[9,"A Trojan War",-405,-396,"early",0,"The long siege and capture of Veii."],
+[10,"Barbarians at the Gates",-390,-390,"early",0,"The Gauls crush Rome and sack the city."],
+[11,"The Morning After",-390,-360,"early",0,"Rebuilding after the Gallic sack."],
+[12,"The First Samnite War",-343,-341,"early",0,"Rome's first clash with the Samnites."],
+[13,"The Latin War",-340,-338,"early",0,"Rome subdues the Latin League."],
+[14,"A Phalanx With Joints",-340,-300,"early",0,"Reform to the flexible manipular legion."],
+[15,"The Second Samnite War",-326,-304,"early",0,"The Caudine Forks and the long Samnite struggle."],
+[16,"The Third Samnite War",-298,-290,"early",0,"Sentinum; Rome masters central Italy."],
+[17,"Pyrrhic Victories",-280,-275,"early",0,"War against Pyrrhus of Epirus."],
+[18,"A History of Rome Christmas",-276,-276,"early",1,"A holiday special."],
+[19,"Prelude to the First Punic War",-264,-264,"middle",0,"Rome and Carthage drift toward war over Sicily."],
+[20,"The First Punic War",-264,-241,"middle",0,"Rome's first overseas war; naval victory over Carthage."],
+[21,"Interbellum",-241,-218,"middle",0,"The Mercenary War, Sardinia, and the north."],
+[22,"Prelude to the Second Punic War",-219,-218,"middle",0,"Hannibal's siege of Saguntum reignites war."],
+[23,"The War With Hannibal",-218,-201,"middle",0,"Hannibal crosses the Alps; Cannae (216 BC); Zama."],
+[24,"The Second Macedonian War",-200,-197,"middle",0,"Rome turns east; victory at Cynoscephalae."],
+[25,"The Syrian War",-192,-188,"middle",0,"War against Antiochus III; Magnesia."],
+[26,"The Third Macedonian War",-171,-168,"middle",0,"Pydna ends the kingdom of Macedon."],
+[27,"Mopping Up",-168,-146,"middle",0,"Carthage and Corinth destroyed (146 BC)."],
+[28,"Taking Stock",-146,-146,"middle",1,"A survey of Rome at the Republic's height."],
+[29,"Tiberius Gracchus",-133,-133,"late",0,"His tribunate and death — the revolution begins."],
+[30,"Gaius Gracchus",-123,-121,"late",0,"Gaius Gracchus' reforms and bloody end."],
+[31,"Marius",-107,-100,"late",0,"Marius' reforms, Jugurtha, and the northern tribes."],
+[32,"The Social War",-91,-88,"late",0,"Rome's Italian allies revolt over citizenship."],
+[33,"Marius and Sulla",-88,-82,"late",0,"Civil war; Sulla first marches on Rome."],
+[34,"No Greater Friend, No Worse Enemy",-82,-78,"late",0,"Sulla's dictatorship and the proscriptions."],
+[35,"Crassus and Pompey",-78,-60,"late",0,"The rise of Crassus and Pompey."],
+[36,"I Am Spartacus!",-73,-71,"late",0,"The great slave revolt led by Spartacus."],
+[37,"Go East Young Man",-66,-62,"late",0,"Pompey reorganizes the Roman East."],
+[38,"The Catiline Conspiracy",-63,-63,"late",0,"Cicero's consulship and Catiline's plot."],
+[39,"The Young Julius Caesar Chronicles",-85,-60,"late",0,"The early career of Julius Caesar."],
+[40,"In the Consulship of Julius and Caesar",-59,-59,"late",0,"Caesar's first consulship; the Triumvirate at work."],
+[41,"The Gallic Wars",-58,-50,"late",0,"Caesar conquers Gaul; Alesia (52 BC)."],
+[42,"Meanwhile, Back in Rome",-58,-50,"late",0,"Rome during Caesar's absence; death of Crassus (53 BC)."],
+[43,"Insert Well Known Idiom Here",-49,-49,"late",0,"Caesar crosses the Rubicon — the die is cast."],
+[44,"Caesar Triumphant",-49,-48,"late",0,"Caesar defeats Pompey at Pharsalus."],
+[45,"The End of the War",-48,-45,"late",0,"Egypt, Pharnaces, and the Pompeians' defeat at Munda."],
+[46,"Sic Semper Tyrannis",-44,-44,"late",0,"Caesar assassinated on the Ides of March."],
+[47,"Octavius-Octavian",-44,-44,"late",0,"Caesar's teenage heir steps onto the stage."],
+[48,"The Second Triumvirate",-43,-43,"late",0,"Octavian, Antony, and Lepidus carve up the state."],
+[49,"Apollo and Dionysus",-42,-40,"late",0,"Philippi avenges Caesar; the world divided."],
+[50,"The Donations of Alexandria",-34,-34,"late",0,"Antony and Cleopatra; the break with Octavian."],
+[51,"Actium",-31,-31,"late",0,"Octavian defeats Antony and Cleopatra at sea."],
+[52,"Caesar Augustus",-30,-27,"late",0,"Octavian becomes master of Rome; takes the name Augustus."],
+[53,"Reigning Supreme",-27,-19,"principate",0,"The First Settlement; the Principate takes shape."],
+[54,"All in the Family",-19,1,"principate",0,"Augustus' dynastic plans and the succession problem."],
+[55,"Teutoburg Nightmares",9,9,"principate",0,"Varus loses three legions in the Teutoburg Forest."],
+[56,"The King is Dead, Long Live the King",14,14,"principate",0,"Augustus dies; Tiberius succeeds."],
+[57,"Germanicus",14,19,"principate",0,"Germanicus campaigns in Germany and dies in the East."],
+[58,"Partner of my Labors",20,31,"principate",0,"Tiberius and the rise of Sejanus."],
+[59,"To the Tiber with Tiberius",31,37,"principate",0,"Sejanus falls; Tiberius' dark years on Capri."],
+[60,"No Better Slave, No Worse Master",37,41,"principate",0,"The reign of Caligula."],
+[61,"What, me Claudius?",41,41,"principate",0,"The Praetorians make Claudius emperor."],
+[62,"Take My Wife…Please",41,48,"principate",0,"Claudius, Messalina, and the conquest of Britain."],
+[63,"A Farewell to Claudius",49,54,"principate",0,"Agrippina, Nero's adoption, and Claudius' death."],
+[64,"Smite My Womb",54,59,"principate",0,"Nero's early reign; the murder of Agrippina."],
+[65,"Burn It To The Ground",64,64,"principate",0,"The Great Fire of Rome."],
+[66,"666",65,68,"principate",0,"Conspiracy, persecution, and Nero's excess."],
+[67,"What an Artist the World is Losing",68,68,"principate",0,"Revolt and the suicide of Nero end the dynasty."],
+[68,"Three Emperors",68,69,"principate",0,"The Year of the Four Emperors begins."],
+[69,"A History of Rome Wedding",69,69,"principate",1,"A wedding special."],
+[70,"Galba and Otho",68,69,"principate",0,"Galba's brief reign and Otho's coup."],
+[71,"Otho and Vitellius",69,69,"principate",0,"Otho falls to Vitellius."],
+[72,"Vitellius and Vespasian",69,69,"principate",0,"Vespasian's bid for power; Vitellius destroyed."],
+[73,"The Only Man Who Improved",69,79,"principate",0,"Vespasian restores order; the Flavian dynasty."],
+[74,"Friends I Have Wasted a Day",79,81,"principate",0,"Titus; Vesuvius buries Pompeii (AD 79)."],
+[75,"The Forgotten Son",81,96,"principate",0,"The reign of Domitian."],
+[76,"Mock Triumphs",85,96,"principate",0,"Domitian's wars, terror, and assassination."],
+[77,"What Time is It?",96,98,"principate",0,"Nerva and the adoptive succession."],
+[78,"Imperial Stop Gap",98,98,"principate",0,"Nerva's reign closes; Trajan adopted."],
+[79,"The Dacian Wars",101,106,"principate",0,"Trajan conquers Dacia."],
+[80,"Optimus Trajan",106,117,"principate",0,"The empire at its greatest extent; war with Parthia."],
+[81,"The Greekling",117,117,"principate",0,"Hadrian succeeds Trajan."],
+[82,"Hadrian's Walls",117,138,"principate",0,"Hadrian consolidates the frontiers and tours the empire."],
+[83,"May His Bones Be Crushed",130,138,"principate",0,"The Bar Kokhba revolt in Judaea."],
+[84,"Longing For Death",138,138,"principate",0,"Hadrian's painful final years."],
+[85,"Antoninus the Dutiful",138,161,"principate",0,"The long, peaceful reign of Antoninus Pius."],
+[86,"Wealth and Class",100,180,"principate",1,"Roman society: wealth, status, and class."],
+[87,"Thinking and Feeling",100,180,"principate",1,"Roman philosophy, religion, and thought."],
+[88,"A Day in the Life",100,180,"principate",1,"Everyday life in the Roman world."],
+[89,"Provincial Matters",100,180,"principate",1,"Life and administration in the provinces."],
+[90,"The Hundredth Episode",150,160,"principate",1,"A listener Q&A marking 100 episodes."],
+[91,"Marcus and Lucius and the Parthians",161,161,"principate",0,"The co-emperors take power as war with Parthia looms."],
+[92,"The Parthian War",161,166,"principate",0,"Verus' eastern war; the Antonine Plague arrives."],
+[93,"The Marcomannic Wars",166,180,"principate",0,"Germanic peoples pour across the Danube."],
+[94,"Revolt and Meditations",175,175,"principate",0,"The revolt of Avidius Cassius; the Meditations."],
+[95,"The Beginning of the End",180,180,"principate",0,"The death of Marcus Aurelius."],
+[96,"The Most Aptly Named Emperor",180,192,"principate",0,"The decadent reign of Commodus."],
+[97,"The Fall of Hercules",192,192,"principate",0,"Commodus is assassinated."],
+[98,"Purchasing Power",193,193,"principate",0,"Didius Julianus buys the empire at auction."],
+[99,"What Evil Have I Done?",193,193,"principate",0,"The brief reign and murder of Pertinax."],
+[100,"Black and White and Severus All Over",193,197,"principate",0,"Septimius Severus seizes power."],
+[101,"And All Was of Little Value",197,211,"principate",0,"Severus' reign and campaigns; the Severan dynasty."],
+[102,"The Common Enemy of Mankind",211,217,"principate",0,"Caracalla murders Geta; universal citizenship (212)."],
+[103,"The Equestrian",217,218,"principate",0,"Macrinus, first emperor of the equestrian order."],
+[104,"Here Comes the Sun",218,222,"principate",0,"The bizarre reign of Elagabalus."],
+[105,"The Last Princeps",222,235,"principate",0,"Severus Alexander, the last true princeps."],
+[106,"Barbarian at the Gate",235,238,"crisis",0,"Maximinus Thrax and the onset of the crisis."],
+[107,"The Year of the Six Emperors",238,238,"crisis",0,"Civil war and a dizzying turnover of emperors."],
+[108,"Gordian's Knot",238,244,"crisis",0,"The reign of the boy-emperor Gordian III."],
+[109,"The New Millenium",244,248,"crisis",0,"Philip the Arab and Rome's 1,000th anniversary."],
+[110,"A Gothic Horror",249,251,"crisis",0,"Decius, the Goths, and persecution of Christians."],
+[111,"Phase One Complete",251,251,"crisis",1,"A recap of the crisis so far."],
+[112,"Captured Alive",253,260,"crisis",0,"The emperor Valerian captured by Persia."],
+[113,"Three Empires",260,268,"crisis",0,"The breakaway Gallic and Palmyrene empires."],
+[114,"The Nadir of Our Fortunes",260,268,"crisis",0,"Gallienus holds a disintegrating empire together."],
+[115,"Phase Two Complete",268,268,"crisis",1,"A recap as the crisis deepens."],
+[116,"Here Come the Illyrians",268,270,"crisis",0,"Claudius II Gothicus and the Illyrian emperors."],
+[117,"Aurelian's Walls",270,271,"crisis",0,"Aurelian takes power and walls Rome."],
+[118,"The Palmyrene Wars",272,273,"crisis",0,"Aurelian defeats Zenobia of Palmyra."],
+[119,"Restitutor Orbis",273,275,"crisis",0,"Aurelian, 'restorer of the world,' reunifies the empire."],
+[120,"Interregnum",275,276,"crisis",0,"An uneasy pause after Aurelian's murder."],
+[121,"Phase Three Complete",276,284,"crisis",1,"Tacitus, Probus, and Carus; the crisis closes."],
+[122,"Jupiter and Hercules",284,286,"dominate",0,"Diocletian takes power; Maximian co-emperor."],
+[123,"The Tetrarchy",293,293,"dominate",0,"Rule of four: two Augusti, two Caesars."],
+[124,"The Tetrarchs at War",290,299,"dominate",0,"Campaigns securing the frontiers."],
+[125,"The Best Defence is a Good Defence",290,305,"dominate",0,"Diocletian's military reforms."],
+[126,"All The King's Men",290,305,"dominate",0,"Diocletian's administrative and fiscal reforms."],
+[127,"Commanding The Economy",301,301,"dominate",0,"The Edict on Maximum Prices."],
+[128,"The Great Persecution",303,303,"dominate",0,"The last great persecution of Christians."],
+[129,"Abdication",305,305,"dominate",0,"Diocletian and Maximian retire."],
+[130,"Lost in Transition",305,306,"dominate",0,"The Tetrarchy unravels."],
+[131,"The New Game in Town",306,306,"dominate",0,"Constantine acclaimed emperor at York."],
+[132,"In This Sign",306,312,"dominate",0,"Constantine's rise toward control of the West."],
+[133,"The Milvian Bridge",312,312,"dominate",0,"Constantine defeats Maxentius at Rome."],
+[134,"And Then There Were Two",313,316,"dominate",0,"The Edict of Milan; rule shared with Licinius."],
+[135,"Brothers in Name Only",316,324,"dominate",0,"Rivalry between Constantine and Licinius."],
+[136,"Let This Be Our Final Battle",324,324,"dominate",0,"Constantine defeats Licinius to rule alone."],
+[137,"The Christian Emperor",324,330,"dominate",0,"Constantine and the Church; Nicaea (325)."],
+[138,"The New Rome",330,330,"dominate",0,"The founding of Constantinople."],
+[139,"Wash Away Your Sins",330,337,"dominate",0,"Constantine's final years, baptism, and death."],
+[140,"My Three Sons",337,337,"dominate",0,"The empire divided among Constantine's sons."],
+[141,"Blood and Water",337,350,"dominate",0,"Civil wars among the sons of Constantine."],
+[142,"You've Earned It",350,353,"dominate",0,"Constantius II defeats the usurper Magnentius."],
+[143,"Julian the Pre-Apostate",355,360,"dominate",0,"Julian wins surprising victories in Gaul."],
+[144,"The Road to Constantinople",360,361,"dominate",0,"Julian marches east against Constantius."],
+[145,"Julian the Apostate",361,363,"dominate",0,"Julian tries to restore the pagan gods."],
+[146,"The Spear of Destiny",363,363,"dominate",0,"Julian dies on campaign in Persia."],
+[147,"Capitulation",363,364,"dominate",0,"Jovian's humiliating peace with Persia."],
+[148,"The Cousin's Cousin",364,364,"dominate",0,"Valentinian I and Valens divide the empire."],
+[149,"The Great Conspiracy",367,367,"dominate",0,"A barbarian assault overwhelms Roman Britain."],
+[150,"The Perils of Mismanagement",364,375,"dominate",0,"Mounting strains under Valentinian and Valens."],
+[151,"Bursting a Blood Vessel",375,375,"dominate",0,"The sudden death of Valentinian I."],
+[152,"The Storm Before the Storm",376,376,"dominate",0,"The Goths are admitted across the Danube."],
+[153,"Adrianople",378,378,"dominate",0,"The Goths destroy the Eastern army; Valens killed."],
+[154,"The Gothic War",378,382,"dominate",0,"Theodosius makes an uneasy peace with the Goths."],
+[155,"The New Bishop of Milan",383,383,"dominate",0,"Magnus Maximus revolts; Ambrose rises in Milan."],
+[156,"Jockeying for Position",383,387,"dominate",0,"Maneuvering among emperors and usurpers."],
+[157,"Only the Penitent Man Shall Pass",388,388,"dominate",0,"Theodosius, Ambrose, and the emperor's penance."],
+[158,"An Imperial Suicide",392,392,"dominate",0,"Death of Valentinian II; Eugenius usurps."],
+[159,"The Divine Winds",394,395,"dominate",0,"The Frigidus; death of Theodosius I (395)."],
+[160,"East vs. West",395,399,"dominate",0,"The empire splits for good; Stilicho and Rufinus."],
+[161,"The Swamps of Ravenna",402,402,"dominate",0,"The Western court retreats to Ravenna."],
+[162,"Opening the Floodgates",406,406,"dominate",0,"Vandals, Alans, and Sueves cross the frozen Rhine."],
+[163,"Theodosius's Walls",405,408,"dominate",0,"Constantinople's land walls rise; Stilicho falls."],
+[164,"The Sack of Rome",410,410,"dominate",0,"Alaric and the Visigoths sack Rome."],
+[165,"Reviving the Roman Name",412,415,"dominate",0,"Constantius III and the Visigoths in Gaul and Spain."],
+[166,"As Long As She's Nice To Look At",416,421,"dominate",0,"Galla Placidia and Constantius III."],
+[167,"Exploiting the Opportunity",423,425,"dominate",0,"Honorius dies; a contested succession."],
+[168,"The Rise of Aetius",425,433,"dominate",0,"Aetius becomes the power behind the throne."],
+[169,"Huns and Vandals and Goths, Oh My",429,439,"dominate",0,"The Vandals seize Roman Africa."],
+[170,"Atilla Cometh",440,450,"dominate",0,"The Hunnic threat under Attila grows."],
+[171,"The Gathering Storm",450,450,"dominate",0,"The death of Theodosius II sets the stage."],
+[172,"Showdown",451,451,"dominate",0,"Attila checked at the Catalaunian Plains."],
+[173,"The Broken Bow",452,455,"dominate",0,"Attila in Italy and his death; Aetius murdered."],
+[174,"The Sack of Rome Part II",455,455,"dominate",0,"The Vandals sack Rome."],
+[175,"Trying to Take It All Back",457,461,"dominate",0,"Majorian's failed revival; Ricimer the kingmaker."],
+[176,"The Quote Unquote Emperor",461,465,"dominate",0,"Libius Severus and the puppet emperors."],
+[177,"The Burning Ships",468,468,"dominate",0,"The failed great expedition against the Vandals."],
+[178,"Not With A Bang But A Whimper",465,476,"dominate",0,"The last Western emperors, down to Romulus Augustulus."],
+[179,"The End",476,476,"dominate",0,"Romulus Augustulus deposed; a series retrospective."]
+];
+const EP=RAW.map(r=>({n:r[0],t:r[1],s:r[2],e:r[3],era:r[4],thematic:!!(r[5]&1),clamp:!!(r[5]&2),note:r[6]}));
+const EV=[
+  [-753,"Founding of Rome"],[-509,"Republic founded"],[-494,"First secession of the plebs"],
+  [-451,"Twelve Tables"],[-396,"Capture of Veii"],[-390,"Gauls sack Rome"],
+  [-343,"Samnite Wars begin"],[-340,"Latin War"],[-280,"Pyrrhic War"],
+  [-264,"First Punic War"],[-218,"Second Punic War"],[-216,"Battle of Cannae"],
+  [-146,"Carthage destroyed"],[-133,"Tiberius Gracchus"],[-121,"Death of Gaius Gracchus"],
+  [-91,"Social War"],[-82,"Sulla's dictatorship"],[-73,"Spartacus revolt"],
+  [-60,"First Triumvirate"],[-58,"Caesar's Gallic Wars"],[-49,"Crossing the Rubicon"],
+  [-44,"Caesar assassinated"],[-43,"Second Triumvirate"],[-31,"Battle of Actium"],
+  [-27,"Augustus — Principate begins"],[9,"Teutoburg Forest"],[64,"Great Fire of Rome"],
+  [69,"Year of the Four Emperors"],[79,"Vesuvius buries Pompeii"],[117,"Empire's greatest extent"],
+  [161,"Marcus Aurelius"],[193,"Year of the Five Emperors"],[235,"Crisis of the 3rd Century"],
+  [284,"Diocletian — the Dominate"],[312,"Milvian Bridge"],[313,"Edict of Milan"],
+  [325,"Council of Nicaea"],[330,"Constantinople founded"],[378,"Battle of Adrianople"],
+  [395,"Empire divided for good"],[410,"Visigoths sack Rome"],[451,"Catalaunian Plains"],
+  [455,"Vandals sack Rome"],[476,"Fall of the West"]
+].map(r=>({y:r[0],l:r[1]}));
+
+const DSTART=-800,DEND=500,PADL=20,PADR=44,LANEH=24,MINW=30,GAP_X=5;
+const TOP_PAD=10,EV_BASE=22,EV_ROWH=17,GAP_EV=8,AXIS_H=44;
+let ppy=5.4; const PPY_MIN=2.4,PPY_MAX=24,ZOOM=1.35;
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+const fy=y=> y<0 ? (-y)+" BC" : "AD "+y;
+function fr(s,e){ if(s===e)return fy(s); if(s<0&&e<0)return(-s)+"\u2013"+(-e)+" BC"; if(s>0&&e>0)return"AD "+s+"\u2013"+e; return(-s)+" BC \u2013 AD "+e; }
+const x=y=> PADL+(y-DSTART)*ppy;
+const xToYear=px=> DSTART+(px-PADL)/ppy;
+const eraOf=y=>{ for(const e of ERAS){ if(y>=e.s&&y<e.e)return e; } return ERA.dominate; };
+function el(t,c,x){ const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n; }
+
+const stage=document.getElementById("stage"), canvas=document.getElementById("canvas");
+const tip=document.getElementById("tip"), details=document.getElementById("details");
+const introHTML=details.innerHTML, searchEl=document.getElementById("search"), countEl=document.getElementById("count");
+let eraFilter=new Set(), query="", selType=null, selKey=null;
+const epEl={}, evEl={}; let guideEl=null;
+
+function pack(items){ const L=[]; for(const it of items){ let p=false; for(let i=0;i<L.length;i++){ if(it.x1>=L[i]+GAP_X){ it.lane=i; L[i]=it.x2; p=true; break; } } if(!p){ it.lane=L.length; L.push(it.x2); } } return L.length; }
+function packEv(items){ const R=[]; for(const it of items){ let p=false; for(let i=0;i<R.length;i++){ if(it.x1>=R[i]+GAP_EV){ it.row=i; R[i]=it.x2; p=true; break; } } if(!p){ it.row=R.length; R.push(it.x2); } } return R.length; }
+
+function build(){
+  canvas.innerHTML=""; for(const k in epEl)delete epEl[k]; for(const k in evEl)delete evEl[k];
+  const showEv=document.getElementById("evToggle").classList.contains("on");
+  const evItems=EV.map((v,i)=>{ const x1=x(v.y), w=v.l.length*6+18; return {v,i,x1,x2:x1+w}; }).sort((a,b)=>a.x1-b.x1);
+  const evRows=showEv?packEv(evItems):0;
+  const friezeH=showEv?(evRows*EV_ROWH+8):4;
+  const EP_TOP=TOP_PAD+EV_BASE+friezeH+10;
+  const items=EP.map(ep=>{ const xs=x(Math.max(ep.s,DSTART)); const w=Math.max(x(ep.e)-xs,MINW); return {ep,x1:xs,x2:xs+w,w}; }).sort((a,b)=>a.x1-b.x1||a.ep.n-b.ep.n);
+  const nlanes=pack(items);
+  const EP_BLOCK=nlanes*LANEH, AXIS_TOP=EP_TOP+EP_BLOCK+14, CANVAS_H=AXIS_TOP+AXIS_H+10, bandsBottom=AXIS_TOP+4;
+  canvas.style.width=(x(DEND)+PADR)+"px";
+  canvas.style.height=Math.max(CANVAS_H,stage.clientHeight)+"px";
+
+  ERAS.forEach((era,idx)=>{
+    const x1=x(Math.max(era.s,DSTART)), x2=x(Math.min(era.e,DEND));
+    const band=el("div","era"+(reduce?"":" reveal")); band.style.setProperty("--c",era.c);
+    band.style.left=x1+"px"; band.style.width=(x2-x1)+"px"; band.style.height=bandsBottom+"px";
+    if(!reduce)band.style.animationDelay=(idx*55)+"ms";
+    band.append(el("div","fill"),el("div","edge")); canvas.appendChild(band);
+    const lab=el("div","eralabel"); lab.style.color=era.c; lab.style.setProperty("--c",era.c);
+    lab.style.left=x1+"px"; lab.style.width=Math.max(x2-x1,40)+"px"; lab.style.top=TOP_PAD+"px";
+    lab.appendChild(document.createTextNode(era.name)); if(era.sub)lab.appendChild(el("span","sub",era.sub));
+    lab.title="Jump to "+era.name; lab.addEventListener("click",()=>scrollX(x(Math.max(era.s,DSTART))-40));
+    canvas.appendChild(lab);
+  });
+
+  const majors=[-700,-600,-500,-400,-300,-200,-100,100,200,300,400], specials=[-753,476];
+  for(let yv=-800;yv<=500;yv+=50){ if(yv===0||majors.includes(yv)||specials.includes(yv))continue; const g=el("div","grid"); g.style.left=x(yv)+"px"; g.style.top=EP_TOP+"px"; g.style.height=(AXIS_TOP-EP_TOP)+"px"; g.style.opacity=".5"; canvas.appendChild(g); }
+  majors.forEach(yv=>{ const g=el("div","grid"); g.style.left=x(yv)+"px"; g.style.top=EP_TOP+"px"; g.style.height=(AXIS_TOP-EP_TOP+6)+"px"; canvas.appendChild(g); const t=el("div","tick",fy(yv)); t.style.left=x(yv)+"px"; t.style.top=(AXIS_TOP+8)+"px"; canvas.appendChild(t); });
+  specials.forEach(yv=>{ const g=el("div","grid special"); g.style.left=x(yv)+"px"; g.style.top=EP_TOP+"px"; g.style.height=(AXIS_TOP-EP_TOP+8)+"px"; canvas.appendChild(g); const t=el("div","tick special",fy(yv)); t.style.left=x(yv)+"px"; t.style.top=(AXIS_TOP+8)+"px"; canvas.appendChild(t); });
+  const gz=el("div","grid zero"); gz.style.left=x(0)+"px"; gz.style.top=EP_TOP+"px"; gz.style.height=(AXIS_TOP-EP_TOP)+"px"; canvas.appendChild(gz);
+  const tz=el("div","tick zero","1 BC · AD 1"); tz.style.left=x(0)+"px"; tz.style.top=(AXIS_TOP+24)+"px"; canvas.appendChild(tz);
+
+  guideEl=el("div","guide"); guideEl.style.display="none"; guideEl.style.top=EP_TOP+"px"; guideEl.style.height=(AXIS_TOP-EP_TOP)+"px"; canvas.appendChild(guideEl);
+
+  items.forEach(it=>{
+    const ep=it.ep, era=ERA[ep.era];
+    const d=el("div","ep"+(ep.thematic?" thematic":"")+(ep.clamp?" clamped":""));
+    d.style.setProperty("--c",era.c); d.style.setProperty("--txt",era.dark?"#2a2114":"#f3ead8");
+    d.style.left=it.x1+"px"; d.style.top=(EP_TOP+it.lane*LANEH)+"px"; d.style.width=it.w+"px";
+    if(it.w<60)d.classList.add("narrow");
+    d.tabIndex=0; d.setAttribute("role","button"); d.setAttribute("aria-label","Episode "+ep.n+": "+ep.t+", "+fr(ep.s,ep.e));
+    d.appendChild(el("span","epn",ep.n)); if(it.w>=60)d.appendChild(el("span","ept",ep.t));
+    d.addEventListener("click",()=>selectEpisode(ep.n));
+    d.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectEpisode(ep.n); } });
+    d.addEventListener("mouseenter",e=>showTipEp(e,ep,era));
+    d.addEventListener("mousemove",moveTip); d.addEventListener("mouseleave",hideTip);
+    canvas.appendChild(d); epEl[ep.n]=d;
+  });
+
+  if(showEv){
+    const y0=EP_TOP;
+    evItems.forEach(it=>{
+      const v=it.v, era=eraOf(v.y);
+      const b=el("button","ev"); b.style.setProperty("--c",era.c);
+      const top=y0-8-(it.row*EV_ROWH); b.style.left=x(v.y)+"px"; b.style.top=top+"px";
+      const stem=el("div","stem"); stem.style.height=((y0-top)-2)+"px"; b.appendChild(stem);
+      b.appendChild(el("span","node")); b.appendChild(el("span","lab",v.l));
+      b.setAttribute("aria-label",v.l+", "+fy(v.y));
+      b.addEventListener("click",()=>selectEvent(it.i));
+      b.addEventListener("mouseenter",e=>{ showTipEv(e,v,era); showGuide(v.y,era.c); });
+      b.addEventListener("mousemove",moveTip);
+      b.addEventListener("mouseleave",()=>{ hideTip(); if(selType!=="ev")hideGuide(); });
+      canvas.appendChild(b); evEl[it.i]=b;
+    });
+  }
+  applyState();
+}
+
+function matchEp(ep,q){ q=q.trim().toLowerCase(); if(!q)return false; if(/^\d+$/.test(q))return String(ep.n)===q||String(ep.n).startsWith(q); return ep.t.toLowerCase().includes(q); }
+function epActive(ep){ return (eraFilter.size===0||eraFilter.has(ep.era)) && (!query||matchEp(ep,query)); }
+function applyState(){
+  EP.forEach(ep=>{ const d=epEl[ep.n]; if(!d)return; const a=epActive(ep); d.classList.toggle("dim",!a); d.classList.toggle("match",!!query&&matchEp(ep,query)); d.classList.toggle("sel",selType==="ep"&&selKey===ep.n); });
+  EV.forEach((v,i)=>{ const b=evEl[i]; if(!b)return; const ok=eraFilter.size===0||eraFilter.has(eraOf(v.y).k); b.classList.toggle("dim",!ok); b.classList.toggle("sel",selType==="ev"&&selKey===i); });
+}
+
+function selectEpisode(n){ selType="ep"; selKey=n; hideGuide(); applyState(); renderEpisode(EP.find(e=>e.n===n)); const d=epEl[n]; if(d)ensureVisible(parseFloat(d.style.left)+parseFloat(d.style.width)/2); }
+function selectEvent(i){ selType="ev"; selKey=i; const v=EV[i]; showGuide(v.y,eraOf(v.y).c); applyState(); renderEvent(v); ensureVisible(x(v.y)); }
+
+function renderEpisode(ep){
+  const era=ERA[ep.era]; details.innerHTML="";
+  const head=el("div","d-head");
+  const chip=el("div","d-chip"+(ep.thematic?" thematic":""),"EP "+ep.n); chip.style.setProperty("--c",era.c); chip.style.setProperty("--txt",era.dark?"#2a2114":"#f3ead8");
+  head.appendChild(chip); head.appendChild(el("div","d-title",ep.t));
+  head.appendChild(el("div","d-range",fr(ep.s,ep.e)+(ep.clamp?"  (legendary)":"")));
+  const es=el("div","d-era"); es.style.setProperty("--c",era.c); es.appendChild(el("span","dot")); es.appendChild(document.createTextNode(era.name+(era.sub?" · "+era.sub:""))); head.appendChild(es);
+  if(ep.thematic)head.appendChild(el("span","d-tag","Thematic / recap"));
+  details.appendChild(head); details.appendChild(el("div","d-note",ep.note));
+  const inR=EV.filter(v=>v.y>=ep.s&&v.y<=ep.e);
+  if(inR.length){ const r=el("div","d-rel"); r.appendChild(el("span","k","Events in this span")); inR.forEach((v,idx)=>{ const a=el("a",null,v.l+" ("+fy(v.y)+")"); a.addEventListener("click",()=>selectEvent(EV.indexOf(v))); r.appendChild(a); if(idx<inR.length-1)r.appendChild(el("span","pls","·")); }); details.appendChild(r); }
+}
+function renderEvent(v){
+  const era=eraOf(v.y); details.innerHTML="";
+  const head=el("div","d-head");
+  const chip=el("div","d-chip","EVENT"); chip.style.setProperty("--c",era.c); chip.style.setProperty("--txt",era.dark?"#2a2114":"#f3ead8");
+  head.appendChild(chip); head.appendChild(el("div","d-title",v.l)); head.appendChild(el("div","d-range",fy(v.y)));
+  const es=el("div","d-era"); es.style.setProperty("--c",era.c); es.appendChild(el("span","dot")); es.appendChild(document.createTextNode(era.name+(era.sub?" · "+era.sub:""))); head.appendChild(es);
+  details.appendChild(head);
+  const cov=EP.filter(ep=>v.y>=ep.s&&v.y<=ep.e&&!ep.thematic);
+  const list=cov.length?cov:EP.filter(e=>!e.thematic).slice().sort((a,b)=>Math.abs((a.s+a.e)/2-v.y)-Math.abs((b.s+b.e)/2-v.y)).slice(0,3);
+  const r=el("div","d-rel"); r.appendChild(el("span","k",cov.length?"Covered in":"Nearest episodes"));
+  list.forEach((ep,idx)=>{ const a=el("a",null,"EP "+ep.n+" — "+ep.t); a.addEventListener("click",()=>selectEpisode(ep.n)); r.appendChild(a); if(idx<list.length-1)r.appendChild(el("span","pls","·")); });
+  details.appendChild(r);
+}
+
+function showTipEp(e,ep,era){ tip.innerHTML=""; tip.appendChild(el("div","tn","EPISODE "+ep.n+(ep.thematic?" · thematic":""))); tip.appendChild(el("div","tt",ep.t)); tip.appendChild(el("div","tr",ep.clamp?"c. "+fr(ep.s,ep.e):fr(ep.s,ep.e))); const d=el("div","td"); d.style.color=era.c; d.textContent=era.name; tip.appendChild(d); tip.classList.add("show"); moveTip(e); }
+function showTipEv(e,v,era){ tip.innerHTML=""; tip.appendChild(el("div","tn","EVENT · "+fy(v.y))); tip.appendChild(el("div","tt",v.l)); const d=el("div","td"); d.style.color=era.c; d.textContent=era.name; tip.appendChild(d); tip.classList.add("show"); moveTip(e); }
+function moveTip(e){ const pad=14,w=tip.offsetWidth,h=tip.offsetHeight; let lx=e.clientX+pad,ly=e.clientY+pad; if(lx+w>innerWidth-8)lx=e.clientX-w-pad; if(ly+h>innerHeight-8)ly=e.clientY-h-pad; tip.style.left=lx+"px"; tip.style.top=ly+"px"; }
+function hideTip(){ tip.classList.remove("show"); }
+function showGuide(year,color){ if(!guideEl)return; guideEl.style.setProperty("--c",color); guideEl.style.left=x(year)+"px"; guideEl.style.display="block"; }
+function hideGuide(){ if(guideEl)guideEl.style.display="none"; }
+
+function scrollX(left){ stage.scrollTo({left:Math.max(0,left),behavior:reduce?"auto":"smooth"}); }
+function ensureVisible(cx){ const l=stage.scrollLeft, r=l+stage.clientWidth; if(cx<l+60||cx>r-60)scrollX(cx-stage.clientWidth/2); }
+
+function setZoom(next){ const cy=xToYear(stage.scrollLeft+stage.clientWidth/2); ppy=Math.max(PPY_MIN,Math.min(PPY_MAX,next)); build(); stage.scrollLeft=x(cy)-stage.clientWidth/2; }
+document.getElementById("zoomIn").addEventListener("click",()=>setZoom(ppy*ZOOM));
+document.getElementById("zoomOut").addEventListener("click",()=>setZoom(ppy/ZOOM));
+document.getElementById("fit").addEventListener("click",()=>{ ppy=Math.max(PPY_MIN,Math.min(PPY_MAX,(stage.clientWidth-PADL-PADR)/(DEND-DSTART))); build(); stage.scrollLeft=0; eraFilter.clear(); query=""; searchEl.value=""; countEl.textContent=""; document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active")); selType=null; selKey=null; details.innerHTML=introHTML; hideGuide(); applyState(); });
+stage.addEventListener("wheel",e=>{ if(e.ctrlKey||e.metaKey){ e.preventDefault(); setZoom(ppy*(e.deltaY<0?ZOOM:1/ZOOM)); } },{passive:false});
+
+let dragging=false,sx=0,sl=0;
+stage.addEventListener("pointerdown",e=>{ if(e.target.closest(".ep,.ev,.eralabel,a,button,input"))return; dragging=true; sx=e.clientX; sl=stage.scrollLeft; stage.classList.add("drag"); stage.setPointerCapture(e.pointerId); });
+stage.addEventListener("pointermove",e=>{ if(!dragging)return; stage.scrollLeft=sl-(e.clientX-sx); });
+stage.addEventListener("pointerup",()=>{ dragging=false; stage.classList.remove("drag"); });
+
+const chips=document.getElementById("chips");
+ERAS.forEach(era=>{ const b=el("button","chip"); b.style.setProperty("--c",era.c); const dot=el("span","dot"); dot.style.background=era.c; b.appendChild(dot); b.appendChild(document.createTextNode(era.name)); b.addEventListener("click",()=>{ if(eraFilter.has(era.k)){ eraFilter.delete(era.k); b.classList.remove("active"); } else { eraFilter.add(era.k); b.classList.add("active"); } applyState(); }); chips.appendChild(b); });
+
+document.getElementById("evToggle").addEventListener("click",function(){ const on=this.classList.toggle("on"); this.setAttribute("aria-pressed",on); setZoom(ppy); });
+
+let st=null;
+searchEl.addEventListener("input",function(){ query=this.value; clearTimeout(st); st=setTimeout(()=>{ applyState(); const m=EP.filter(ep=>matchEp(ep,query)); countEl.textContent=query?(m.length+" match"+(m.length===1?"":"es")):""; if(query&&m.length){ const f=m.slice().sort((a,b)=>a.n-b.n)[0]; const d=epEl[f.n]; if(d)scrollX(parseFloat(d.style.left)-stage.clientWidth/2+parseFloat(d.style.width)/2); } },120); });
+searchEl.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const m=EP.filter(ep=>matchEp(ep,query)).sort((a,b)=>a.n-b.n)[0]; if(m)selectEpisode(m.n); } });
+
+document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT")return; if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return; let n=(selType==="ep"&&selKey)?selKey:0; n+=e.key==="ArrowRight"?1:-1; n=Math.max(1,Math.min(179,n)); selectEpisode(n); e.preventDefault(); });
+
+let rt=null; addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>setZoom(ppy),150); });
+
+build();
+</script>
+</body>
+</html>
